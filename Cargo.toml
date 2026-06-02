@@ -4,3 +4,7 @@ version = "0.1.0"
 edition = "2024"
 
 [dependencies]
+csv = { version = "1.4.0", default-features = false }
+serde = { version = "1.0.228", default-features = false, features = ["derive"] }
+tar = { version = "0.4.46", default-features = false }
+xz = { version = "0.1.0", default-features = false }
