@@ -136,7 +136,7 @@ mod deser {
     }
 
     pub fn ano_opt<'d, D: Deserializer<'d>>(d: D) -> Result<Option<i32>, D::Error> {
-        Deserialize::deserialize(d).and_then(|s: i32| Ok(matches!(s, 1000..2100).then_some(s)))
+        Deserialize::deserialize(d).and_then(|s: i32| Ok(matches!(s, 1900..=2100).then_some(s)))
     }
 
     pub fn tcp_opt<'d, D: Deserializer<'d>>(d: D) -> Result<Option<super::Tcp>, D::Error> {
