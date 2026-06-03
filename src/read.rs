@@ -104,8 +104,8 @@ pub struct Row {
         default
     )]
     pub descricao_tipo_ocupacao_unidade: Option<Dtou>,
-    #[serde(rename = "Valor Declarado", deserialize_with = "deser::decimal")]
-    pub valor_declarado: rust_decimal::Decimal,
+    #[serde(rename = "Valor Declarado", deserialize_with = "deser::decimal_opt")]
+    pub valor_declarado: Option<rust_decimal::Decimal>,
     #[serde(rename = "Valor Base Calculo", deserialize_with = "deser::decimal")]
     pub valor_base_calculo: rust_decimal::Decimal,
     #[serde(rename = "Zona Uso", alias = "Zona Uso ITBI")]
@@ -128,8 +128,11 @@ mod deser {
     pub fn decimal_opt<'d, D: Deserializer<'d>>(
         d: D,
     ) -> Result<Option<rust_decimal::Decimal>, D::Error> {
-        Deserialize::deserialize(d)
-            .and_then(|s: &str| (s != "-").then_some(parse_decimal(s)).transpose())
+        Deserialize::deserialize(d).and_then(|s: &str| {
+            (s != "-" && s != "0")
+                .then_some(parse_decimal(s))
+                .transpose()
+        })
     }
 
     pub fn ano_opt<'d, D: Deserializer<'d>>(d: D) -> Result<Option<i32>, D::Error> {
