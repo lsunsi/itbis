@@ -31,11 +31,13 @@ pub fn write(connstr: &str, rows: &[crate::read::Row]) -> Result<(), Box<dyn std
         })
         .collect::<Vec<_>>();
 
-    for rows in rows.chunks(512) {
-        diesel::insert_into(itbis::table)
-            .values(rows)
-            .execute(&mut conn)?;
-    }
+    conn.transaction(|conn| {
+        for rows in rows.chunks(1024) {
+            diesel::insert_into(itbis::table)
+                .values(rows)
+                .execute(conn)?;
+        }
 
-    Ok(())
+        Ok(())
+    })
 }
