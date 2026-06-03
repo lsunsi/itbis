@@ -66,9 +66,10 @@ pub struct Row {
     pub bairro: String,
     #[serde(
         rename = "Ano de Construcao Unidade",
-        alias = "Ano de Construcao (Unidade)"
+        alias = "Ano de Construcao (Unidade)",
+        deserialize_with = "deser::ano_opt"
     )]
-    pub ano_de_construcao_unidade: i32,
+    pub ano_de_construcao_unidade: Option<i32>,
     #[serde(rename = "Area Terreno Total", deserialize_with = "deser::decimal")]
     pub area_terreno_total: rust_decimal::Decimal,
     #[serde(
@@ -129,6 +130,10 @@ mod deser {
     ) -> Result<Option<rust_decimal::Decimal>, D::Error> {
         Deserialize::deserialize(d)
             .and_then(|s: &str| (s != "-").then_some(parse_decimal(s)).transpose())
+    }
+
+    pub fn ano_opt<'d, D: Deserializer<'d>>(d: D) -> Result<Option<i32>, D::Error> {
+        Deserialize::deserialize(d).and_then(|s: i32| Ok(matches!(s, 1000..2100).then_some(s)))
     }
 
     pub fn tcp_opt<'d, D: Deserializer<'d>>(d: D) -> Result<Option<super::Tcp>, D::Error> {
