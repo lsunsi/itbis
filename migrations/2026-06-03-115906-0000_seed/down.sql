@@ -1,0 +1,4 @@
+DROP TABLE itbis;
+DROP TYPE pau;
+DROP TYPE tcp;
+DROP TYPE dtou;
